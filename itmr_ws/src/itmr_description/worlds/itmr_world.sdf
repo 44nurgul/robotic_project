@@ -279,5 +279,131 @@
       </link>
     </model>
 
+    <!-- ============================================================
+         Hareketli hedefler (insan). Senaryo, KPI 2 icin tasarlandi:
+           person_1 / person_2 : robotun onunde X seklinde kesisir (~(5.2, -0.6))
+           person_3 / person_4 : robotun arkasinda 0.7 m arayla yan yana yurur
+         Actor'larin carpisma kutusu yoktur. Ground truth'u itmr_fusion paketindeki
+         target_ground_truth node'u bu waypoint'lerden hesaplar; waypoint
+         degistirirseniz ayrica bir sey yapmaniza gerek yok.
+         Yorunge: A -> B (yuru), B'de don, B -> A (yuru), A'da don, tekrar.
+         ============================================================ -->
+
+    <!-- Kesisen cift: sag-alttan sol-uste -->
+    <actor name="person_1">
+      <skin>
+        <filename>model://itmr_description/worlds/assets/walking_actor/meshes/walk.dae</filename>
+        <scale>1.0</scale>
+      </skin>
+      <animation name="walk">
+        <filename>model://itmr_description/worlds/assets/walking_actor/meshes/walk.dae</filename>
+        <interpolate_x>true</interpolate_x>
+      </animation>
+      <script>
+        <loop>true</loop>
+        <delay_start>0.0</delay_start>
+        <auto_start>true</auto_start>
+        <trajectory id="0" type="walk">
+          <waypoint><time>0</time><pose>3.8 -2.2 1.0 0 0 0.8520</pose></waypoint>
+          <waypoint><time>4.5</time><pose>6.6 1 1.0 0 0 0.8520</pose></waypoint>
+          <waypoint><time>5.5</time><pose>6.6 1 1.0 0 0 -2.2896</pose></waypoint>
+          <waypoint><time>10</time><pose>3.8 -2.2 1.0 0 0 -2.2896</pose></waypoint>
+          <waypoint><time>11</time><pose>3.8 -2.2 1.0 0 0 0.8520</pose></waypoint>
+        </trajectory>
+      </script>
+      <plugin filename="gz-sim-thermal-system" name="gz::sim::systems::Thermal">
+        <temperature>310.0</temperature>
+      </plugin>
+      <!-- Sicakligi actor goruntusune aktarir (gz-sim bunu actor icin yapmiyor) -->
+      <plugin filename="itmr-actor-thermal-system" name="itmr::ActorThermal"/>
+    </actor>
+
+    <!-- Kesisen cift: sol-ustten sag-alta -->
+    <actor name="person_2">
+      <skin>
+        <filename>model://itmr_description/worlds/assets/walking_actor/meshes/walk.dae</filename>
+        <scale>1.0</scale>
+      </skin>
+      <animation name="walk">
+        <filename>model://itmr_description/worlds/assets/walking_actor/meshes/walk.dae</filename>
+        <interpolate_x>true</interpolate_x>
+      </animation>
+      <script>
+        <loop>true</loop>
+        <delay_start>0.0</delay_start>
+        <auto_start>true</auto_start>
+        <trajectory id="0" type="walk">
+          <waypoint><time>0</time><pose>3.8 1 1.0 0 0 -0.8520</pose></waypoint>
+          <waypoint><time>4.5</time><pose>6.6 -2.2 1.0 0 0 -0.8520</pose></waypoint>
+          <waypoint><time>5.5</time><pose>6.6 -2.2 1.0 0 0 2.2896</pose></waypoint>
+          <waypoint><time>10</time><pose>3.8 1 1.0 0 0 2.2896</pose></waypoint>
+          <waypoint><time>11</time><pose>3.8 1 1.0 0 0 -0.8520</pose></waypoint>
+        </trajectory>
+      </script>
+      <plugin filename="gz-sim-thermal-system" name="gz::sim::systems::Thermal">
+        <temperature>310.0</temperature>
+      </plugin>
+      <!-- Sicakligi actor goruntusune aktarir (gz-sim bunu actor icin yapmiyor) -->
+      <plugin filename="itmr-actor-thermal-system" name="itmr::ActorThermal"/>
+    </actor>
+
+    <!-- Yakin cift: robotun arkasinda, kuzeye -->
+    <actor name="person_3">
+      <skin>
+        <filename>model://itmr_description/worlds/assets/walking_actor/meshes/walk.dae</filename>
+        <scale>1.0</scale>
+      </skin>
+      <animation name="walk">
+        <filename>model://itmr_description/worlds/assets/walking_actor/meshes/walk.dae</filename>
+        <interpolate_x>true</interpolate_x>
+      </animation>
+      <script>
+        <loop>true</loop>
+        <delay_start>0.0</delay_start>
+        <auto_start>true</auto_start>
+        <trajectory id="0" type="walk">
+          <waypoint><time>0</time><pose>-1.6 -2.5 1.0 0 0 1.5708</pose></waypoint>
+          <waypoint><time>6</time><pose>-1.6 3 1.0 0 0 1.5708</pose></waypoint>
+          <waypoint><time>7</time><pose>-1.6 3 1.0 0 0 -1.5708</pose></waypoint>
+          <waypoint><time>13</time><pose>-1.6 -2.5 1.0 0 0 -1.5708</pose></waypoint>
+          <waypoint><time>14</time><pose>-1.6 -2.5 1.0 0 0 1.5708</pose></waypoint>
+        </trajectory>
+      </script>
+      <plugin filename="gz-sim-thermal-system" name="gz::sim::systems::Thermal">
+        <temperature>310.0</temperature>
+      </plugin>
+      <!-- Sicakligi actor goruntusune aktarir (gz-sim bunu actor icin yapmiyor) -->
+      <plugin filename="itmr-actor-thermal-system" name="itmr::ActorThermal"/>
+    </actor>
+
+    <!-- Yakin cift: person_3 ile 0.7 m arayla -->
+    <actor name="person_4">
+      <skin>
+        <filename>model://itmr_description/worlds/assets/walking_actor/meshes/walk.dae</filename>
+        <scale>1.0</scale>
+      </skin>
+      <animation name="walk">
+        <filename>model://itmr_description/worlds/assets/walking_actor/meshes/walk.dae</filename>
+        <interpolate_x>true</interpolate_x>
+      </animation>
+      <script>
+        <loop>true</loop>
+        <delay_start>0.0</delay_start>
+        <auto_start>true</auto_start>
+        <trajectory id="0" type="walk">
+          <waypoint><time>0</time><pose>-2.3 -2.5 1.0 0 0 1.5708</pose></waypoint>
+          <waypoint><time>6</time><pose>-2.3 3 1.0 0 0 1.5708</pose></waypoint>
+          <waypoint><time>7</time><pose>-2.3 3 1.0 0 0 -1.5708</pose></waypoint>
+          <waypoint><time>13</time><pose>-2.3 -2.5 1.0 0 0 -1.5708</pose></waypoint>
+          <waypoint><time>14</time><pose>-2.3 -2.5 1.0 0 0 1.5708</pose></waypoint>
+        </trajectory>
+      </script>
+      <plugin filename="gz-sim-thermal-system" name="gz::sim::systems::Thermal">
+        <temperature>310.0</temperature>
+      </plugin>
+      <!-- Sicakligi actor goruntusune aktarir (gz-sim bunu actor icin yapmiyor) -->
+      <plugin filename="itmr-actor-thermal-system" name="itmr::ActorThermal"/>
+    </actor>
+
   </world>
 </sdf>

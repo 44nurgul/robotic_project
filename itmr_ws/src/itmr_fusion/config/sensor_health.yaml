@@ -1,0 +1,29 @@
+# Sensor sagligi izleyici ayarlari.
+# Beklenen hizlar urdf/sensors/*.xacro icindeki <update_rate> degerleriyle ayni.
+sensor_health_monitor:
+  ros__parameters:
+    sensors: [lidar, camera, thermal, imu]
+
+    lidar.topic: /scan
+    lidar.type: sensor_msgs/msg/LaserScan
+    lidar.expected_rate: 10.0
+
+    camera.topic: /camera/image_raw
+    camera.type: sensor_msgs/msg/Image
+    camera.expected_rate: 30.0
+
+    thermal.topic: /thermal/image_raw
+    thermal.type: sensor_msgs/msg/Image
+    thermal.expected_rate: 10.0
+
+    imu.topic: /imu
+    imu.type: sensor_msgs/msg/Imu
+    imu.expected_rate: 100.0
+
+    window_sec: 2.0          # hiz bu pencerede olculur
+    stale_timeout_sec: 1.0   # bu sure mesaj gelmezse STALE
+    warn_rate_ratio: 0.8     # hiz < %80 beklenen -> WARN
+    error_rate_ratio: 0.5    # hiz < %50 beklenen -> ERROR
+    delay_warn_sec: 0.2
+    delay_error_sec: 1.0     # KPI 4: uctan uca 1 s gecikme siniri
+    publish_rate: 1.0

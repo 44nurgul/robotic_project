@@ -70,3 +70,6 @@ Thumbs.db
 *.db3
 *.mcap
 *.bag.active
+
+.claude
+CLAUDE.md

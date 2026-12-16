@@ -24,6 +24,9 @@ setup(
         'console_scripts': [
             'target_ground_truth = itmr_fusion.target_ground_truth:main',
             'sensor_health_monitor = itmr_fusion.sensor_health_monitor:main',
+            'local_tracker = itmr_fusion.local_tracker:main',
+            'track_fusion = itmr_fusion.track_fusion:main',
+            'world_localizer = itmr_fusion.world_localizer:main',
         ],
     },
 )

@@ -1,0 +1,31 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="itmrbot">
+    <!-- Kamera tespitcisi: RGB kamerayla ayni yerde (camera_link) duran bounding box kamera.
+         Gazebo, <label> verilmis nesnelerin goruntudeki kutularini dogrudan verir
+         (ideal tespitci). Fuzyon icin kamera olcusu bu kutulardan uretilir.
+         Gorus acisi RGB kamerayla ayni; yuku azaltmak icin cozunurluk ve hiz dusuk. -->
+    <xacro:macro name="bbox_camera">
+        <gazebo reference="camera_link">
+            <sensor name="bbox_camera" type="boundingbox_camera">
+                <always_on>true</always_on>
+                <update_rate>10</update_rate>
+                <visualize>false</visualize>
+                <topic>camera/bbox</topic>
+                <gz_frame_id>camera_optical_frame</gz_frame_id>
+                <pose>0.0055 0 0 0 0 0</pose>
+                <box_type>2d</box_type>
+                <camera>
+                    <horizontal_fov>1.15</horizontal_fov>
+                    <image>
+                        <width>640</width>
+                        <height>360</height>
+                    </image>
+                    <clip>
+                        <near>0.05</near>
+                        <far>30.0</far>
+                    </clip>
+                </camera>
+            </sensor>
+        </gazebo>
+    </xacro:macro>
+</robot>

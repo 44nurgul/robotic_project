@@ -1,0 +1,15 @@
+track_fusion:
+  ros__parameters:
+    sensors: [lidar, camera, thermal]     # eslestirme sirasi: once LiDAR (360 derece, en kesin)
+    weighting: health_consistency         # fixed | health | health_consistency
+    health_key.lidar: lidar               # sensor_health.yaml'daki adlar
+    health_key.camera: camera_bbox
+    health_key.thermal: thermal
+    q_accel: 0.5
+    gate: 9.21
+    input_timeout: 1.0        # bu kadar eski iz listesi kullanilmaz (sensor kesildi)
+    min_reliability: 0.05     # altindaki sensor fuzyona girmez
+    consistency_window: 5.0   # s
+    consistency_min_samples: 10
+    id_memory_sec: 2.0        # kaybolan fuzyon izinin kimligi bu sure saklanir
+    rate: 10.0

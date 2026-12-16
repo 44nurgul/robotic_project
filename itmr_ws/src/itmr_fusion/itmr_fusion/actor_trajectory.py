@@ -86,6 +86,37 @@ class ActorTrajectory:
         return (self.position(sim_time + dt) - self.position(sim_time - dt)) / (2 * dt)
 
 
+class StaticTarget:
+    """Hareket etmeyen hedef (SDF'te <static>true</static> olan model)."""
+
+    def __init__(self, name, pos, label):
+        self.name = name
+        self.pos = np.array(pos, dtype=float)
+        self.label = label
+
+    def position(self, sim_time):
+        return self.pos
+
+
+def load_static_targets(world_sdf_path):
+    """Semantik etiketi (Label plugin) olan statik modeller hedeftir.
+
+    Etiket 1 = insan, 2 = nesne (bbox kameranin class_id'si ile ayni).
+    """
+    root = ET.parse(world_sdf_path).getroot()
+    targets = []
+    for model in root.iter('model'):
+        label = None
+        for plugin in model.findall('plugin'):
+            if plugin.get('name', '').endswith('systems::Label'):
+                label = int(plugin.findtext('label', '0'))
+        if label is None or model.findtext('static', 'false').strip() != 'true':
+            continue
+        pos, _ = _parse_pose(model.findtext('pose', '0 0 0 0 0 0'))
+        targets.append(StaticTarget(model.get('name'), pos, label))
+    return targets
+
+
 def load_actors(world_sdf_path):
     """World SDF dosyasindaki tum <actor> elemanlarini ActorTrajectory listesi olarak dondurur."""
     root = ET.parse(world_sdf_path).getroot()

@@ -6,12 +6,14 @@
 <xacro:include filename="$(find itmr_description)/urdf/sensors/camera.xacro"/>
 <xacro:include filename="$(find itmr_description)/urdf/sensors/imu.xacro"/>
 <xacro:include filename="$(find itmr_description)/urdf/sensors/thermal_camera.xacro"/>
+<xacro:include filename="$(find itmr_description)/urdf/sensors/bbox_camera.xacro"/>
 
 <!-- Sensörleri robota bağla -->
 <xacro:lidar parent="base_link"/>
 <xacro:camera parent="base_link"/>
 <xacro:imu parent="base_link"/>
 <xacro:thermal_camera parent="base_link"/>
+<xacro:bbox_camera/>
 
 <!-- taban referans noktası -->
 <link name="base_footprint"/>

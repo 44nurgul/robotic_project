@@ -1,7 +1,8 @@
-"""Hareketli hedeflerin (Gazebo actor) gercek konumlarini yayinlar.
+"""Hedeflerin gercek konumlarini yayinlar: hareketli insanlar (Gazebo actor) ve
+semantik etiketli statik modeller (kutular, silindirler, rescue_randy...).
 
 Cikislar:
-  /targets/ground_truth          vision_msgs/Detection3DArray  (id = actor adi)
+  /targets/ground_truth          vision_msgs/Detection3DArray  (id = actor/model adi)
   /targets/ground_truth_markers  visualization_msgs/MarkerArray (RViz icin)
 
 Bu veri sensor DEGILDIR; RMSE, IDF1, ID switch gibi metriklerin referansidir.
@@ -15,9 +16,10 @@ from rclpy.node import Node
 from vision_msgs.msg import Detection3D, Detection3DArray, ObjectHypothesisWithPose
 from visualization_msgs.msg import Marker, MarkerArray
 
-from itmr_fusion.actor_trajectory import load_actors
+from itmr_fusion.actor_trajectory import load_actors, load_static_targets
 
 PERSON_SIZE = (0.5, 0.5, 1.8)  # yaklasik insan kutusu (m)
+OBJECT_SIZE = (0.6, 0.6, 0.75)
 
 
 class TargetGroundTruth(Node):
@@ -30,9 +32,12 @@ class TargetGroundTruth(Node):
         self.frame_id = self.declare_parameter('frame_id', 'world').value
         rate = self.declare_parameter('publish_rate', 20.0).value
 
-        self.actors = load_actors(world)
+        # (hedef, sinif): actor'lar ve etiket 1 olan modeller insan, digerleri nesne
+        self.targets = [(a, 'person') for a in load_actors(world)]
+        self.targets += [(s, 'person' if s.label == 1 else 'object')
+                         for s in load_static_targets(world)]
         self.get_logger().info(
-            f'{len(self.actors)} hedef yuklendi: {[a.name for a in self.actors]}')
+            f'{len(self.targets)} hedef yuklendi: {[t.name for t, _ in self.targets]}')
 
         self.pub = self.create_publisher(Detection3DArray, '/targets/ground_truth', 10)
         self.marker_pub = self.create_publisher(MarkerArray, '/targets/ground_truth_markers', 10)
@@ -46,19 +51,20 @@ class TargetGroundTruth(Node):
         msg.header.frame_id = self.frame_id
         markers = MarkerArray()
 
-        for k, actor in enumerate(self.actors):
+        for k, (actor, cls) in enumerate(self.targets):
             p = actor.position(t)
+            size = PERSON_SIZE if cls == 'person' else OBJECT_SIZE
 
             det = Detection3D()
             det.header = msg.header
             det.id = actor.name
             det.bbox.center.position.x = float(p[0])
             det.bbox.center.position.y = float(p[1])
-            det.bbox.center.position.z = PERSON_SIZE[2] / 2
+            det.bbox.center.position.z = size[2] / 2
             det.bbox.center.orientation.w = 1.0
-            det.bbox.size.x, det.bbox.size.y, det.bbox.size.z = PERSON_SIZE
+            det.bbox.size.x, det.bbox.size.y, det.bbox.size.z = size
             hyp = ObjectHypothesisWithPose()
-            hyp.hypothesis.class_id = 'person'
+            hyp.hypothesis.class_id = cls
             hyp.hypothesis.score = 1.0
             hyp.pose.pose = det.bbox.center
             det.results.append(hyp)
@@ -70,7 +76,7 @@ class TargetGroundTruth(Node):
             body.id = k
             body.type = Marker.CYLINDER
             body.pose = det.bbox.center
-            body.scale.x, body.scale.y, body.scale.z = PERSON_SIZE
+            body.scale.x, body.scale.y, body.scale.z = size
             body.color.r, body.color.g, body.color.a = 0.1, 0.9, 0.5
             markers.markers.append(body)
 
@@ -81,7 +87,7 @@ class TargetGroundTruth(Node):
             label.type = Marker.TEXT_VIEW_FACING
             label.pose.position.x = float(p[0])
             label.pose.position.y = float(p[1])
-            label.pose.position.z = PERSON_SIZE[2] + 0.3
+            label.pose.position.z = size[2] + 0.3
             label.pose.orientation.w = 1.0
             label.scale.z = 0.3
             label.color.r = label.color.g = label.color.b = label.color.a = 1.0

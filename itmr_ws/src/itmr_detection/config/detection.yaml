@@ -1,0 +1,35 @@
+# Detektor ayarlari. Kamera degerleri urdf/sensors/*.xacro ile ayni olmali.
+lidar_detector:
+  ros__parameters:
+    cluster_dist: 0.35      # bu mesafeden yakin noktalar ayni nesne (m); iki bacak birlesir
+    min_points: 3
+    min_width: 0.05         # hedef genisligi araligi (m); duvarlar elenir
+    max_width: 1.3
+    center_offset: 0.15     # on yuzden merkeze kaydirma (m)
+    sigma_range: 0.05
+    sigma_bearing: 0.02     # rad
+
+camera_detector:
+  ros__parameters:
+    frame_id: camera_optical_frame
+    image_width: 640        # bbox_camera.xacro
+    image_height: 360
+    horizontal_fov: 1.15
+    sigma_u_px: 2.0
+    sigma_v_px: 3.0
+    center_offset: 0.2
+    max_range: 15.0
+
+thermal_detector:
+  ros__parameters:
+    resolution: 0.01        # thermal_camera.xacro <resolution>
+    hot_min_k: 309.5        # insan (310 K) ve daha sicak nesneler
+    cold_max_k: 285.0       # duvar (290 K) ile green_cylinder (280 K) arasi
+    min_area_px: 20
+    image_width: 320
+    image_height: 240
+    horizontal_fov: 1.047
+    sigma_u_px: 1.5
+    sigma_v_px: 2.0
+    center_offset: 0.2
+    max_range: 15.0

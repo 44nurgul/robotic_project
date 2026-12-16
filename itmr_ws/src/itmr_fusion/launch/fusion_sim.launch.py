@@ -1,10 +1,13 @@
-"""Bitirme simulasyonu: itmr_description/gazebo.launch.py + fuzyon altyapisi.
+"""Bitirme simulasyonu: itmr_description/gazebo.launch.py + fuzyon zinciri.
 
 Baslatilanlar:
   - Gazebo dunyasi, robot, kopru, RViz (gazebo.launch.py'den)
-  - world -> odom statik TF (robot (0, 0)'da dogdugu icin birim donusum)
-  - target_ground_truth   : actor'larin gercek konumlari
-  - sensor_health_monitor : /diagnostics
+  - world_localizer: world -> odom (gercek pozla odometri kaymasi duzeltmesi)
+  - fusion_pipeline.launch.py: tespit, yerel izler, saglik, fuzyon, ground truth
+
+Ornek:
+  ros2 launch itmr_fusion fusion_sim.launch.py spin:=true
+  ros2 launch itmr_fusion fusion_sim.launch.py weighting:=fixed
 """
 
 import os
@@ -21,8 +24,13 @@ def generate_launch_description():
     desc_pkg = get_package_share_directory('itmr_description')
     fusion_pkg = get_package_share_directory('itmr_fusion')
 
-    behavior_arg = DeclareLaunchArgument('behavior', default_value='false')
-    imu_plot_arg = DeclareLaunchArgument('imu_plot', default_value='false')
+    args = [
+        DeclareLaunchArgument('behavior', default_value='false'),
+        DeclareLaunchArgument('imu_plot', default_value='false'),
+        DeclareLaunchArgument('weighting', default_value='health_consistency'),
+        DeclareLaunchArgument('spin', default_value='false'),
+        DeclareLaunchArgument('spin_speed', default_value='0.25'),
+    ]
 
     sim = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(os.path.join(desc_pkg, 'launch', 'gazebo.launch.py')),
@@ -32,32 +40,22 @@ def generate_launch_description():
         }.items(),
     )
 
-    # Robot dunya orijininde dogdugu icin world == odom (baslangicta).
+    # world -> odom: robotun gercek pozuyla odometri kaymasini duzeltir
     world_to_odom = Node(
-        package='tf2_ros',
-        executable='static_transform_publisher',
-        arguments=['--frame-id', 'world', '--child-frame-id', 'odom'],
+        package='itmr_fusion',
+        executable='world_localizer',
         parameters=[{'use_sim_time': True}],
-    )
-
-    ground_truth = Node(
-        package='itmr_fusion',
-        executable='target_ground_truth',
         output='screen',
-        parameters=[{
-            'use_sim_time': True,
-            'world_file': os.path.join(desc_pkg, 'worlds', 'itmr_world.sdf'),
-        }],
     )
 
-    health = Node(
-        package='itmr_fusion',
-        executable='sensor_health_monitor',
-        output='screen',
-        parameters=[os.path.join(fusion_pkg, 'config', 'sensor_health.yaml'),
-                    {'use_sim_time': True}],
+    pipeline = IncludeLaunchDescription(
+        PythonLaunchDescriptionSource(
+            os.path.join(fusion_pkg, 'launch', 'fusion_pipeline.launch.py')),
+        launch_arguments={
+            'weighting': LaunchConfiguration('weighting'),
+            'spin': LaunchConfiguration('spin'),
+            'spin_speed': LaunchConfiguration('spin_speed'),
+        }.items(),
     )
 
-    return LaunchDescription([
-        behavior_arg, imu_plot_arg, sim, world_to_odom, ground_truth, health,
-    ])
+    return LaunchDescription(args + [sim, world_to_odom, pipeline])

@@ -2,7 +2,7 @@
 # Beklenen hizlar urdf/sensors/*.xacro icindeki <update_rate> degerleriyle ayni.
 sensor_health_monitor:
   ros__parameters:
-    sensors: [lidar, camera, thermal, imu]
+    sensors: [lidar, camera, camera_bbox, thermal, imu]
 
     lidar.topic: /scan
     lidar.type: sensor_msgs/msg/LaserScan
@@ -11,6 +11,11 @@ sensor_health_monitor:
     camera.topic: /camera/image_raw
     camera.type: sensor_msgs/msg/Image
     camera.expected_rate: 30.0
+
+    # Fuzyonda kameranin olcusu bu tespit akisindan gelir
+    camera_bbox.topic: /camera/bbox
+    camera_bbox.type: vision_msgs/msg/Detection2DArray
+    camera_bbox.expected_rate: 10.0
 
     thermal.topic: /thermal/image_raw
     thermal.type: sensor_msgs/msg/Image

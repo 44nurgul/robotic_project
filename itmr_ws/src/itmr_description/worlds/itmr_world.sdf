@@ -62,9 +62,7 @@
             <diffuse>0.75 0.75 0.7 1</diffuse>
           </material>
           <plugin filename="gz-sim-thermal-system" name="gz::sim::systems::Thermal">
-            <heat_signature>model://itmr_description/worlds/assets/thermal_floor.png</heat_signature>
-            <min_temp>290.0</min_temp>
-            <max_temp>305.0</max_temp>
+            <temperature>295.0</temperature>  <!-- zemin: tek sicaklik, ~22 C -->
           </plugin>
         </visual>
       </link>
@@ -78,9 +76,7 @@
         <visual name="north_v"><pose>0 7.6125 0.5625 0 0 0</pose><geometry><box><size>15.45 0.225 1.125</size></box></geometry>
           <material><ambient>0.9 0.9 0.85 1</ambient><diffuse>0.9 0.9 0.85 1</diffuse></material>
           <plugin filename="gz-sim-thermal-system" name="gz::sim::systems::Thermal">
-            <heat_signature>model://itmr_description/worlds/assets/thermal_wall.jpg</heat_signature>
-            <min_temp>292.0</min_temp>
-            <max_temp>310.0</max_temp>
+            <temperature>290.0</temperature>  <!-- duvar: ortamdan soguk, ~17 C -->
           </plugin>
         </visual>
 
@@ -88,9 +84,7 @@
         <visual name="south_v"><pose>0 -7.6125 0.5625 0 0 0</pose><geometry><box><size>15.45 0.225 1.125</size></box></geometry>
           <material><ambient>0.9 0.9 0.85 1</ambient><diffuse>0.9 0.9 0.85 1</diffuse></material>
           <plugin filename="gz-sim-thermal-system" name="gz::sim::systems::Thermal">
-            <heat_signature>model://itmr_description/worlds/assets/thermal_wall.jpg</heat_signature>
-            <min_temp>292.0</min_temp>
-            <max_temp>310.0</max_temp>
+            <temperature>290.0</temperature>  <!-- duvar: ortamdan soguk, ~17 C -->
           </plugin>
         </visual>
 
@@ -98,9 +92,7 @@
         <visual name="east_v"><pose>7.6125 0 0.5625 0 0 0</pose><geometry><box><size>0.225 15.45 1.125</size></box></geometry>
           <material><ambient>0.9 0.9 0.85 1</ambient><diffuse>0.9 0.9 0.85 1</diffuse></material>
           <plugin filename="gz-sim-thermal-system" name="gz::sim::systems::Thermal">
-            <heat_signature>model://itmr_description/worlds/assets/thermal_wall.jpg</heat_signature>
-            <min_temp>292.0</min_temp>
-            <max_temp>310.0</max_temp>
+            <temperature>290.0</temperature>  <!-- duvar: ortamdan soguk, ~17 C -->
           </plugin>
         </visual>
 
@@ -108,9 +100,7 @@
         <visual name="west_v"><pose>-7.6125 0 0.5625 0 0 0</pose><geometry><box><size>0.225 15.45 1.125</size></box></geometry>
           <material><ambient>0.9 0.9 0.85 1</ambient><diffuse>0.9 0.9 0.85 1</diffuse></material>
           <plugin filename="gz-sim-thermal-system" name="gz::sim::systems::Thermal">
-            <heat_signature>model://itmr_description/worlds/assets/thermal_wall.jpg</heat_signature>
-            <min_temp>292.0</min_temp>
-            <max_temp>310.0</max_temp>
+            <temperature>290.0</temperature>  <!-- duvar: ortamdan soguk, ~17 C -->
           </plugin>
         </visual>
       </link>
@@ -119,6 +109,7 @@
     <!-- Gri engeller: kutular -->
     <model name="box_1">
       <static>true</static><pose>3 2.25 0.375 0 0 0.3</pose>
+      <plugin filename="gz-sim-label-system" name="gz::sim::systems::Label"><label>2</label></plugin>
       <link name="link">
         <collision name="c"><geometry><box><size>0.75 0.75 0.75</size></box></geometry></collision>
         <visual name="v"><geometry><box><size>0.75 0.75 0.75</size></box></geometry>
@@ -132,6 +123,7 @@
 
     <model name="box_2">
       <static>true</static><pose>-3.75 3 0.375 0 0 0</pose>
+      <plugin filename="gz-sim-label-system" name="gz::sim::systems::Label"><label>2</label></plugin>
       <link name="link">
         <collision name="c"><geometry><box><size>1.125 1.125 0.75</size></box></geometry></collision>
         <visual name="v"><geometry><box><size>1.125 1.125 0.75</size></box></geometry>
@@ -145,6 +137,7 @@
 
     <model name="box_3">
       <static>true</static><pose>4.5 -3.75 0.375 0 0 -0.5</pose>
+      <plugin filename="gz-sim-label-system" name="gz::sim::systems::Label"><label>2</label></plugin>
       <link name="link">
         <collision name="c"><geometry><box><size>1.5 0.75 0.75</size></box></geometry></collision>
         <visual name="v"><geometry><box><size>1.5 0.75 0.75</size></box></geometry>
@@ -159,6 +152,7 @@
     <!-- Gri engeller: silindirler -->
     <model name="cylinder_1">
       <static>true</static><pose>-3 -3.75 0.375 0 0 0</pose>
+      <plugin filename="gz-sim-label-system" name="gz::sim::systems::Label"><label>2</label></plugin>
       <link name="link">
         <collision name="c"><geometry><cylinder><radius>0.375</radius><length>0.75</length></cylinder></geometry></collision>
         <visual name="v"><geometry><cylinder><radius>0.375</radius><length>0.75</length></cylinder></geometry>
@@ -172,6 +166,7 @@
 
     <model name="cylinder_2">
       <static>true</static><pose>0 5.25 0.375 0 0 0</pose>
+      <plugin filename="gz-sim-label-system" name="gz::sim::systems::Label"><label>2</label></plugin>
       <link name="link">
         <collision name="c"><geometry><cylinder><radius>0.3</radius><length>0.75</length></cylinder></geometry></collision>
         <visual name="v"><geometry><cylinder><radius>0.3</radius><length>0.75</length></cylinder></geometry>
@@ -185,6 +180,7 @@
 
     <model name="cylinder_3">
       <static>true</static><pose>-5.625 -0.75 0.375 0 0 0</pose>
+      <plugin filename="gz-sim-label-system" name="gz::sim::systems::Label"><label>2</label></plugin>
       <link name="link">
         <collision name="c"><geometry><cylinder><radius>0.45</radius><length>0.75</length></cylinder></geometry></collision>
         <visual name="v"><geometry><cylinder><radius>0.45</radius><length>0.75</length></cylinder></geometry>
@@ -204,9 +200,7 @@
         <visual name="v"><geometry><box><size>3.0 0.15 0.75</size></box></geometry>
           <material><ambient>0.6 0.55 0.5 1</ambient><diffuse>0.7 0.65 0.6 1</diffuse></material>
           <plugin filename="gz-sim-thermal-system" name="gz::sim::systems::Thermal">
-            <heat_signature>model://itmr_description/worlds/assets/thermal_wall.jpg</heat_signature>
-            <min_temp>292.0</min_temp>
-            <max_temp>310.0</max_temp>
+            <temperature>290.0</temperature>  <!-- duvar: ortamdan soguk, ~17 C -->
           </plugin>
 
         </visual>
@@ -216,6 +210,7 @@
     <!-- Renkli hedefler: kamera icin -->
     <model name="red_sphere">
       <static>true</static><pose>5.625 3.375 0.3 0 0 0</pose>
+      <plugin filename="gz-sim-label-system" name="gz::sim::systems::Label"><label>2</label></plugin>
       <link name="link">
         <collision name="c"><geometry><sphere><radius>0.3</radius></sphere></geometry></collision>
         <visual name="v"><geometry><sphere><radius>0.3</radius></sphere></geometry>
@@ -228,6 +223,7 @@
 
     <model name="blue_box">
       <static>true</static><pose>-4.875 5.625 0.225 0 0 0.4</pose>
+      <plugin filename="gz-sim-label-system" name="gz::sim::systems::Label"><label>2</label></plugin>
       <link name="link">
         <collision name="c"><geometry><box><size>0.45 0.45 0.45</size></box></geometry></collision>
         <visual name="v"><geometry><box><size>0.45 0.45 0.45</size></box></geometry>
@@ -240,6 +236,7 @@
 
     <model name="green_cylinder">
       <static>true</static><pose>-6 -5.625 0.375 0 0 0</pose>
+      <plugin filename="gz-sim-label-system" name="gz::sim::systems::Label"><label>2</label></plugin>
       <link name="link">
         <collision name="c"><geometry><cylinder><radius>0.225</radius><length>0.75</length></cylinder></geometry></collision>
         <visual name="v"><geometry><cylinder><radius>0.225</radius><length>0.75</length></cylinder></geometry>
@@ -252,6 +249,7 @@
 
     <model name="rescue_randy">
       <static>true</static><pose>3.0 -0.8 0 0 0 1.5708</pose>
+      <plugin filename="gz-sim-label-system" name="gz::sim::systems::Label"><label>1</label></plugin>
       <link name="link">
         <collision name="collision">
           <geometry><mesh><uri>model://itmr_description/worlds/assets/rescue_randy/meshes/rescue_randy.dae</uri></mesh></geometry>
@@ -281,8 +279,9 @@
 
     <!-- ============================================================
          Hareketli hedefler (insan). Senaryo, KPI 2 icin tasarlandi:
-           person_1 / person_2 : robotun onunde X seklinde kesisir (~(5.2, -0.6))
-           person_3 / person_4 : robotun arkasinda 0.7 m arayla yan yana yurur
+           person_1 / person_2 : robotun onunde X seklinde kesisir (~(5.2, -0.6));
+                                person_2 1.3 s geriden gelir, icinden gecmezler
+           person_3 / person_4 : robotun arkasinda 1.2 m arayla yan yana yurur
          Actor'larin carpisma kutusu yoktur. Ground truth'u itmr_fusion paketindeki
          target_ground_truth node'u bu waypoint'lerden hesaplar; waypoint
          degistirirseniz ayrica bir sey yapmaniza gerek yok.
@@ -291,6 +290,7 @@
 
     <!-- Kesisen cift: sag-alttan sol-uste -->
     <actor name="person_1">
+      <plugin filename="gz-sim-label-system" name="gz::sim::systems::Label"><label>1</label></plugin>
       <skin>
         <filename>model://itmr_description/worlds/assets/walking_actor/meshes/walk.dae</filename>
         <scale>1.0</scale>
@@ -320,6 +320,7 @@
 
     <!-- Kesisen cift: sol-ustten sag-alta -->
     <actor name="person_2">
+      <plugin filename="gz-sim-label-system" name="gz::sim::systems::Label"><label>1</label></plugin>
       <skin>
         <filename>model://itmr_description/worlds/assets/walking_actor/meshes/walk.dae</filename>
         <scale>1.0</scale>
@@ -333,11 +334,13 @@
         <delay_start>0.0</delay_start>
         <auto_start>true</auto_start>
         <trajectory id="0" type="walk">
-          <waypoint><time>0</time><pose>3.8 1 1.0 0 0 -0.8520</pose></waypoint>
-          <waypoint><time>4.5</time><pose>6.6 -2.2 1.0 0 0 -0.8520</pose></waypoint>
-          <waypoint><time>5.5</time><pose>6.6 -2.2 1.0 0 0 2.2896</pose></waypoint>
-          <waypoint><time>10</time><pose>3.8 1 1.0 0 0 2.2896</pose></waypoint>
-          <waypoint><time>11</time><pose>3.8 1 1.0 0 0 -0.8520</pose></waypoint>
+          <!-- person_1 yola cikarken person_2 A'da 1.3 s bekleyip doner (ayni 11 s periyot,
+               donus yuruyusu 4.2 s). Kesisimde birbirinin icinden gecmezler. -->
+          <waypoint><time>0</time><pose>3.8 1 1.0 0 0 2.2896</pose></waypoint>
+          <waypoint><time>1.3</time><pose>3.8 1 1.0 0 0 -0.8520</pose></waypoint>
+          <waypoint><time>5.8</time><pose>6.6 -2.2 1.0 0 0 -0.8520</pose></waypoint>
+          <waypoint><time>6.8</time><pose>6.6 -2.2 1.0 0 0 2.2896</pose></waypoint>
+          <waypoint><time>11</time><pose>3.8 1 1.0 0 0 2.2896</pose></waypoint>
         </trajectory>
       </script>
       <plugin filename="gz-sim-thermal-system" name="gz::sim::systems::Thermal">
@@ -349,6 +352,7 @@
 
     <!-- Yakin cift: robotun arkasinda, kuzeye -->
     <actor name="person_3">
+      <plugin filename="gz-sim-label-system" name="gz::sim::systems::Label"><label>1</label></plugin>
       <skin>
         <filename>model://itmr_description/worlds/assets/walking_actor/meshes/walk.dae</filename>
         <scale>1.0</scale>
@@ -376,8 +380,9 @@
       <plugin filename="itmr-actor-thermal-system" name="itmr::ActorThermal"/>
     </actor>
 
-    <!-- Yakin cift: person_3 ile 0.7 m arayla -->
+    <!-- Yakin cift: person_3 ile 1.2 m arayla -->
     <actor name="person_4">
+      <plugin filename="gz-sim-label-system" name="gz::sim::systems::Label"><label>1</label></plugin>
       <skin>
         <filename>model://itmr_description/worlds/assets/walking_actor/meshes/walk.dae</filename>
         <scale>1.0</scale>
@@ -391,11 +396,11 @@
         <delay_start>0.0</delay_start>
         <auto_start>true</auto_start>
         <trajectory id="0" type="walk">
-          <waypoint><time>0</time><pose>-2.3 -2.5 1.0 0 0 1.5708</pose></waypoint>
-          <waypoint><time>6</time><pose>-2.3 3 1.0 0 0 1.5708</pose></waypoint>
-          <waypoint><time>7</time><pose>-2.3 3 1.0 0 0 -1.5708</pose></waypoint>
-          <waypoint><time>13</time><pose>-2.3 -2.5 1.0 0 0 -1.5708</pose></waypoint>
-          <waypoint><time>14</time><pose>-2.3 -2.5 1.0 0 0 1.5708</pose></waypoint>
+          <waypoint><time>0</time><pose>-2.8 -2.5 1.0 0 0 1.5708</pose></waypoint>
+          <waypoint><time>6</time><pose>-2.8 3 1.0 0 0 1.5708</pose></waypoint>
+          <waypoint><time>7</time><pose>-2.8 3 1.0 0 0 -1.5708</pose></waypoint>
+          <waypoint><time>13</time><pose>-2.8 -2.5 1.0 0 0 -1.5708</pose></waypoint>
+          <waypoint><time>14</time><pose>-2.8 -2.5 1.0 0 0 1.5708</pose></waypoint>
         </trajectory>
       </script>
       <plugin filename="gz-sim-thermal-system" name="gz::sim::systems::Thermal">

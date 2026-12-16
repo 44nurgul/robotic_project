@@ -29,6 +29,13 @@
   gz_type_name: gz.msgs.Pose_V
   direction: GZ_TO_ROS
 
+# Robotun gercek pozu (PosePublisher): Gazebo -> ROS. Sensor degil; world -> odom duzeltmesi icin
+- ros_topic_name: /robot/true_pose
+  gz_topic_name: /itmrbot/pose
+  ros_type_name: geometry_msgs/msg/PoseStamped
+  gz_type_name: gz.msgs.Pose
+  direction: GZ_TO_ROS
+
 # Tekerlek eklem durumlari: Gazebo -> ROS (robot_state_publisher tekerlek TF'i icin kullanir)
 - ros_topic_name: /joint_states
   gz_topic_name: /world/itmr_world/model/itmrbot/joint_state
@@ -69,6 +76,13 @@
   gz_topic_name: /thermal/image_raw
   ros_type_name: sensor_msgs/msg/Image
   gz_type_name: gz.msgs.Image
+  direction: GZ_TO_ROS
+
+# Kamera tespitleri (bounding box kamera): Gazebo -> ROS
+- ros_topic_name: /camera/bbox
+  gz_topic_name: /camera/bbox
+  ros_type_name: vision_msgs/msg/Detection2DArray
+  gz_type_name: gz.msgs.AnnotatedAxisAligned2DBox_V
   direction: GZ_TO_ROS
 
 # Termal kamera bilgisi: Gazebo -> ROS

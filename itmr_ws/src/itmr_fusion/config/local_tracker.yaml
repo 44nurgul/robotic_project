@@ -1,0 +1,10 @@
+# Yerel takipciler: her sensor icin ayni ayarlar (sensor adi launch'ta verilir).
+# Bu dosyayi yalnizca local_tracker node'lari yukler.
+/**:
+  ros__parameters:
+    q_accel: 0.5              # hedefin hiz degistirme payi (m/s^2)
+    gate: 9.21                # Mahalanobis^2 kapisi, chi2(2 sd) %99
+    confirm_hits: 3           # bu kadar guncellenen iz CONFIRMED olur
+    tentative_timeout: 0.5    # s
+    confirmed_timeout: 1.5    # s
+    initial_velocity_std: 1.0 # m/s

@@ -24,6 +24,10 @@
   <exec_depend>rqt_plot</exec_depend>
   <!-- gazebo.launch.py behavior:=true ile engelden kacinma node'unu baslatir -->
   <exec_depend>itmr_behavior</exec_depend>
+  <exec_depend>joy</exec_depend>
+  <exec_depend>teleop_twist_joy</exec_depend>
+  <exec_depend>rtabmap_slam</exec_depend>
+  <exec_depend>nav2_map_server</exec_depend>
 
 
   <export>

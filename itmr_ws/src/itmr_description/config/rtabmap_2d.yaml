@@ -1,0 +1,29 @@
+rtabmap:
+  ros__parameters:
+
+    # Simulation
+    use_sim_time: true
+
+    # TF Frames
+    frame_id: base_link
+    odom_frame_id: odom
+    map_frame_id: map
+    publish_tf: true
+
+    # Sensor Configuration
+    subscribe_scan: true
+    subscribe_rgb: false
+    subscribe_depth: false
+
+    # Mapping
+    Mem/IncrementalMemory: "true"
+
+    # ICP Registration
+    Reg/Strategy: "1"
+    Reg/Force3DoF: "true"
+    RGBD/NeighborLinkRefining: "true"
+
+    # Occupancy Grid
+    Grid/Sensor: "0"
+    Grid/3D: "false"
+    Grid/CellSize: "0.05"

@@ -25,7 +25,7 @@ endif()
 
 
 install(
-  DIRECTORY urdf launch meshes worlds config rviz
+  DIRECTORY urdf launch meshes worlds config rviz maps
   DESTINATION share/${PROJECT_NAME}
 )
 

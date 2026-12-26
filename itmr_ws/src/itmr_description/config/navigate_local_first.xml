@@ -1,0 +1,37 @@
+<!--
+  Nav2'nin hazir davranis agacinin sadelestirilmis hali (tum dugumler Nav2'den).
+  Varsayilan agac yolu saniyede bir yeniler. Burada once local planner calisir:
+    1. Global yol hedef gelince bir kez cizilir (GoalUpdatedController).
+    2. MPPI yolu izler, yeni engelden kendisi kacar.
+    3. Robot ilerleyemezse kurtarma: geri git, sonra yolu yeniden ciz.
+       Yine olmazsa sirayla: don, costmap temizle, bekle.
+-->
+<root BTCPP_format="4" main_tree_to_execute="NavigateLocalFirst">
+  <BehaviorTree ID="NavigateLocalFirst">
+    <RecoveryNode number_of_retries="6" name="NavigateRecovery">
+      <PipelineSequence name="PlanOnceThenFollow">
+        <GoalUpdatedController>
+          <!-- Bir kez planner cevabi agaca ulasmadi ve robot hic baslamadi: 3 s'de yol gelmezse yeniden iste -->
+          <RetryUntilSuccessful num_attempts="3">
+            <Timeout msec="3000">
+              <ComputePathToPose goal="{goal}" path="{path}" planner_id="GridBased"/>
+            </Timeout>
+          </RetryUntilSuccessful>
+        </GoalUpdatedController>
+        <FollowPath path="{path}" controller_id="FollowPath"/>
+      </PipelineSequence>
+      <ReactiveFallback name="RecoveryFallback">
+        <GoalUpdated/>
+        <RoundRobin name="RecoveryActions">
+          <BackUp backup_dist="0.30" backup_speed="0.15"/>
+          <Spin spin_dist="1.57"/>
+          <Sequence name="ClearCostmaps">
+            <ClearEntireCostmap name="ClearLocal" service_name="local_costmap/clear_entirely_local_costmap"/>
+            <ClearEntireCostmap name="ClearGlobal" service_name="global_costmap/clear_entirely_global_costmap"/>
+          </Sequence>
+          <Wait wait_duration="3.0"/>
+        </RoundRobin>
+      </ReactiveFallback>
+    </RecoveryNode>
+  </BehaviorTree>
+</root>

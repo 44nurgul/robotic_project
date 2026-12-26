@@ -28,6 +28,10 @@
   <exec_depend>teleop_twist_joy</exec_depend>
   <exec_depend>rtabmap_slam</exec_depend>
   <exec_depend>nav2_map_server</exec_depend>
+  <!-- Localization (localization.launch.py): AMCL, lifecycle yonetimi ve RViz parcacik bulutu -->
+  <exec_depend>nav2_amcl</exec_depend>
+  <exec_depend>nav2_lifecycle_manager</exec_depend>
+  <exec_depend>nav2_rviz_plugins</exec_depend>
 
 
   <export>

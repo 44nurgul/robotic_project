@@ -1,0 +1,59 @@
+# AMCL (Adaptive Monte Carlo Localization) parametreleri - itmrbot icin
+# Kayitli haritada robotun konumunu bulur ve map -> odom TF'ini yayinlar.
+amcl:
+  ros__parameters:
+    use_sim_time: true            # Gazebo saatini (/clock) kullan
+
+    # --- Frame ve topic adlari (bizim robotumuza gore) ---
+    global_frame_id: "map"        # Haritanin frame'i
+    odom_frame_id: "odom"         # DiffDrive plugin'inin yayinladigi odom frame'i
+    base_frame_id: "base_footprint"  # odom'un cocugu base_footprint (robot_gazebo.xacro)
+    scan_topic: "/scan"           # Lidar topic'imiz
+    map_topic: "/map"             # map_server'in yayinladigi harita
+    tf_broadcast: true            # map -> odom TF'ini AMCL yayinlasin
+
+    # --- Hareket modeli ---
+    robot_model_type: "nav2_amcl::DifferentialMotionModel"  # diferansiyel surus
+    alpha1: 0.2   # donmeden kaynaklanan donus hatasi
+    alpha2: 0.2   # ilerlemeden kaynaklanan donus hatasi
+    alpha3: 0.2   # ilerlemeden kaynaklanan ilerleme hatasi
+    alpha4: 0.2   # donmeden kaynaklanan ilerleme hatasi
+    alpha5: 0.2   # (sadece omni robotlar icin, bizde kullanilmaz)
+
+    # --- Lazer modeli (lidar.xacro ozelliklerine gore) ---
+    laser_model_type: "likelihood_field"
+    laser_min_range: 0.12         # lidar <min> (varsayilan -1)
+    laser_max_range: 8.0          # lidar <max> (varsayilan 100 m)
+    max_beams: 60                 # 360 isindan esit aralikli 60 tanesi kullanilir
+    sigma_hit: 0.2
+    z_hit: 0.5
+    z_short: 0.05
+    z_max: 0.05
+    z_rand: 0.5
+    laser_likelihood_max_dist: 2.0
+
+    # --- Parcacik filtresi ---
+    min_particles: 500
+    max_particles: 3000           # varsayilan 2000; global yeniden konumlanmada daha fazla parcacik gerekir
+    pf_err: 0.05
+    pf_z: 0.99
+    resample_interval: 1
+
+    # --- Ne zaman guncelleme yapilir ---
+    update_min_d: 0.1             # varsayilan 0.25 m; her 10 cm'de bir guncelle
+    update_min_a: 0.2             # ~11.5 derece donunce guncelle
+
+    # --- Kurtarma (yanlis baslangic pozu testi icin onemli) ---
+    recovery_alpha_slow: 0.001    # varsayilan 0.0 (kapali)
+    recovery_alpha_fast: 0.1      # varsayilan 0.0 (kapali)
+
+    # --- Baslangic pozu ---
+    # Robot (0,0)'da doguyor ve haritalama orada basladi -> haritada dogru poz (0,0,0)
+    set_initial_pose: true
+    initial_pose:
+      x: 0.0
+      y: 0.0
+      z: 0.0
+      yaw: 0.0
+    transform_tolerance: 1.0
+    save_pose_rate: 0.5

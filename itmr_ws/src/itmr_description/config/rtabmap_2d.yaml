@@ -8,7 +8,6 @@ rtabmap:
     frame_id: base_link
     odom_frame_id: odom
     map_frame_id: map
-    publish_tf: true
 
     # Sensor Configuration
     subscribe_scan: true
@@ -16,14 +15,21 @@ rtabmap:
     subscribe_depth: false
 
     # Mapping
-    Mem/IncrementalMemory: "true"
+    Mem/IncrementalMemory: "true" #SLAM mode
+    Rtabmap/DetectionRate: "5" # Hz
+    RGBD/LinearUpdate: "0.1" # m
+    RGBD/AngularUpdate: "0.1" # rad
+    Icp/MaxTranslation: "0.5" # m
+    Icp/MaxRotation: "1.56" # rad
 
     # ICP Registration
-    Reg/Strategy: "1"
-    Reg/Force3DoF: "true"
+    Reg/Strategy: "1" # Uses only geometric likehood
+    Reg/Force3DoF: "true" #locks z, roll ad pitch
     RGBD/NeighborLinkRefining: "true"
 
     # Occupancy Grid
-    Grid/Sensor: "0"
+    Grid/Sensor: "0" #0: laserscan, 1:depth image, 2:both
     Grid/3D: "false"
     Grid/CellSize: "0.05"
+
+

@@ -1,17 +1,24 @@
 # ITMR-Bot
 
 ITMR-Bot is a differential-drive mobile robot that we designed ourselves and simulated in Gazebo,
-controlled through ROS 2. Its task is **exploration and detection** in an indoor area with obstacles:
-it drives around while avoiding obstacles with a 2D LiDAR, detects colored objects with an RGB camera, spots warm objects and a human model with a thermal camera, and measures its own motion with an IMU.
+controlled through ROS 2. It maps an indoor environment, localizes itself in the saved map and drives
+autonomously to goal points while avoiding obstacles that are not in the map.
+
+| Step         | Package                            | Launch file              |
+| ------------ | ---------------------------------- | ------------------------ |
+| Mapping      | RTAB-Map (`rtabmap_slam`)          | `mapping.launch.py`      |
+| Localization | AMCL (`nav2_amcl`)                 | `localization.launch.py` |
+| Navigation   | Nav2 (NavFn planner, MPPI controller) | `navigation.launch.py` |
+
+The robot also has an RGB camera, a thermal camera and an IMU from the midterm project.
 
 ## Team
 
-| Member                | Sensor responsibility                                           | Other work                                                              |
-| --------------------- | --------------------------------------------------------------- | ----------------------------------------------------------------------- |
-| Zeynep Sude Akyüz     | IMU                                                             | Simulation world, `obstacle_avoider` behavior node                      |
-| Nurgül Gün            | LiDAR, thermal camera (integration)                             | Diff drive, ROS–Gazebo bridge, joint states, `color_detector` node      |
-| Muaz Hamza Leventoğlu | RGB camera, thermal camera (visualization, thermal world setup) | Robot model, launch files, RViz configuration, system integration tests |
-
+| Member                | Final project                                                            | Midterm project                                                                           |
+| --------------------- | ------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------- |
+| Zeynep Sude Akyüz     | Navigation: Nav2 setup, behavior tree, `goal_sender` node, new obstacle  | IMU, simulation world, `obstacle_avoider` node                                            |
+| Nurgül Gün            | Localization: AMCL setup and tests                                       | LiDAR, thermal camera, diff drive, ROS–Gazebo bridge, joint states, `color_detector` node |
+| Muaz Hamza Leventoğlu | Mapping: final world, RTAB-Map setup, saved map                          | Robot model, RGB camera, thermal world setup, launch files, RViz configuration            |
 
 ## Environment
 
@@ -35,6 +42,11 @@ it drives around while avoiding obstacles with a 2D LiDAR, detects colored objec
      ros-lyrical-rqt-plot \
      ros-lyrical-rqt-image-view \
      ros-lyrical-teleop-twist-keyboard \
+     ros-lyrical-teleop-twist-joy \
+     ros-lyrical-joy \
+     ros-lyrical-rtabmap-slam \
+     ros-lyrical-navigation2 \
+     ros-lyrical-nav2-bringup \
      python3-opencv python3-numpy
    ```
 
@@ -62,6 +74,66 @@ it drives around while avoiding obstacles with a 2D LiDAR, detects colored objec
 Run `source install/setup.bash` again in every new terminal you open before using `ros2` commands.
 
 ## Running
+
+Run only one launch file at a time. Mapping and navigation both publish the `map` → `odom` transform.
+
+### 1. Mapping
+
+Start the world, the robot, RTAB-Map and RViz:
+
+```bash
+ros2 launch itmr_description mapping.launch.py
+```
+
+Drive the robot through all rooms from a second terminal (or use a gamepad with `joystick:=true`):
+
+```bash
+ros2 run teleop_twist_keyboard teleop_twist_keyboard
+```
+
+Save the map from the `itmr_ws` directory while mapping is still running. This overwrites the saved map:
+
+```bash
+ros2 run nav2_map_server map_saver_cli -f src/itmr_description/maps/itmr_map
+```
+
+The map used in the project is already in `itmr_ws/src/itmr_description/maps/` (`itmr_map.pgm`, `itmr_map.yaml`).
+
+### 2. Localization
+
+Start the robot in the saved map with AMCL and without SLAM, then drive it with the keyboard:
+
+```bash
+ros2 launch itmr_description localization.launch.py
+```
+
+To test a wrong initial pose, add an offset. The estimate converges while the robot moves:
+
+```bash
+ros2 launch itmr_description localization.launch.py initial_x:=1.0 initial_y:=0.5
+```
+
+If it does not converge, set the pose with **2D Pose Estimate** in RViz.
+
+### 3. Navigation
+
+Start the saved map, AMCL, Nav2 and RViz. `obstacle:=true` adds a box to the corridor that is not in the map:
+
+```bash
+ros2 launch itmr_description navigation.launch.py obstacle:=true
+```
+
+Send the robot to three goals in sequence from a second terminal:
+
+```bash
+ros2 run itmr_behavior goal_sender
+```
+
+Single goals can be sent with **2D Goal Pose** in RViz. `initial_x`, `initial_y` and `initial_yaw` also work here.
+
+### Midterm modes
+
+These use the midterm world. Do not run `obstacle_avoider` together with navigation, because both publish `/cmd_vel`.
 
 **Simulation only.** This starts the Gazebo world, spawns the robot, and starts the ROS–Gazebo bridge,
 RViz and the `color_detector` node:
@@ -91,7 +163,7 @@ ros2 topic pub --once /cmd_vel geometry_msgs/msg/Twist "{linear: {x: 0.2}, angul
 ros2 launch itmr_description display.launch.py
 ```
 
-## Sensors
+## Sensors and Topics
 
 | Sensor         | Topic                | Message type                | Visualization        |
 | -------------- | -------------------- | --------------------------- | -------------------- |
@@ -99,11 +171,17 @@ ros2 launch itmr_description display.launch.py
 | RGB camera     | `/camera/image_raw`  | `sensor_msgs/msg/Image`     | RViz Camera          |
 | IMU            | `/imu`               | `sensor_msgs/msg/Imu`       | RViz Imu, `rqt_plot` |
 | Thermal camera | `/thermal/image_raw` | `sensor_msgs/msg/Image`     | RViz Camera          |
+| Odometry       | `/odom`              | `nav_msgs/msg/Odometry`     | TF                   |
+
+The robot accepts velocity commands on `/cmd_vel` (`geometry_msgs/msg/Twist`).
+The TF tree is `map` → `odom` → `base_footprint` → `base_link` → sensor frames.
 
 To check a sensor, run `ros2 topic echo <topic> --once` or `ros2 topic hz <topic>`.
 
 ## Nodes (`itmr_behavior`)
 
+- **`goal_sender`**: sends three goals (living room, storage, office) to Nav2 one after another and
+  reports how many were reached.
 - **`obstacle_avoider`**: subscribes to `/scan` and publishes `/cmd_vel`. If the closest obstacle in the
   front ±45° is nearer than 1.0 m, the robot turns in place toward the more open side. It drives forward
   again once the front is clear beyond 1.4 m.
@@ -114,14 +192,21 @@ To check a sensor, run `ros2 topic echo <topic> --once` or `ros2 topic hz <topic
 
 ```
 itmr_ws/src/
-├── itmr_description/   # robot model (URDF/Xacro, sensors), world, bridge config, launch, RViz
-└── itmr_behavior/      # obstacle_avoider and color_detector nodes
+├── itmr_description/
+│   ├── launch/         # mapping, localization, navigation and midterm launch files
+│   ├── config/         # RTAB-Map, AMCL, Nav2, behavior tree and bridge settings
+│   ├── maps/           # saved map (.pgm + .yaml)
+│   ├── rviz/           # RViz configurations
+│   ├── urdf/, meshes/  # robot model and sensors
+│   └── worlds/         # final world, midterm world and the new obstacle
+└── itmr_behavior/      # goal_sender, obstacle_avoider and color_detector nodes
 ```
 
 ## Troubleshooting
 
 - If `ros2` cannot find a package, the terminal is not sourced. Run `source install/setup.bash`.
 - If Gazebo misbehaves after a crash, stop any leftover processes with `pkill -f "gz sim"` and launch again.
+- If the robot does not appear after restarting a launch file, stop it, wait a few seconds and start it again.
 
 ## Credits and License
 

@@ -3,7 +3,7 @@
 <package format="3">
   <name>itmr_description</name>
   <version>0.0.0</version>
-  <description>TODO: Package description</description>
+  <description>ITMR-Bot robot model, worlds, saved map and launch files for mapping, localization and navigation</description>
   <maintainer email="mhleventoglu@hotmail.com">MHLeventoglu</maintainer>
   <license>Apache-2.0</license>
 
